@@ -1,0 +1,27 @@
+services:
+  postgres:
+    container_name: apex-pg
+    image: postgres
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: apex
+      PGDATA: /data/postgres
+    volumes:
+      - ./data/pg:/data/postgres
+    profiles:
+      - database
+      - full
+
+  redis:
+    container_name: apex-redis
+    image: redis
+    ports:
+      - 6379:6379
+    volumes:
+      - ./data/redis:/data
+    profiles:
+      - cache
+      - full
