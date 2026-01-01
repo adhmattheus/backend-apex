@@ -1,35 +1,83 @@
-// @ts-check
-import eslint from '@eslint/js';
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
-import globals from 'globals';
-import tseslint from 'typescript-eslint';
+/* eslint-disable @typescript-eslint/no-require-imports */
+const js = require('@eslint/js')
+const typescript = require('typescript-eslint')
+const prettier = require('eslint-plugin-prettier')
+const vitestGlobals = require('eslint-plugin-vitest-globals')
+const globals = require('globals')
 
-export default tseslint.config(
+module.exports = [
+  // Ignore patterns (replaces .eslintignore)
   {
-    ignores: ['eslint.config.mjs'],
+    ignores: ['node_modules/**', 'build/**', 'dist/**'],
   },
-  eslint.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,
-  eslintPluginPrettierRecommended,
+
+  // Configuration for CommonJS files (.cjs)
   {
+    files: ['**/*.cjs'],
     languageOptions: {
+      sourceType: 'commonjs',
       globals: {
         ...globals.node,
-        ...globals.jest,
-      },
-      sourceType: 'commonjs',
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
       },
     },
-  },
-  {
     rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'warn',
-      "prettier/prettier": ["error", { endOfLine: "auto" }],
+      '@typescript-eslint/no-require-imports': 'off',
+      'import/no-commonjs': 'off',
     },
   },
-);
+
+  // Base JavaScript configuration
+  js.configs.recommended,
+
+  // TypeScript configuration
+  ...typescript.configs.recommended,
+
+  // Configuration for TypeScript files
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    languageOptions: {
+      parser: typescript.parser,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+      globals: {
+        ...globals.node,
+        ...vitestGlobals.environments.env.globals,
+      },
+    },
+    plugins: {
+      '@typescript-eslint': typescript.plugin,
+      prettier,
+      'vitest-globals': vitestGlobals,
+    },
+    rules: {
+      // Prettier integration
+      'prettier/prettier': ['error', { endOfLine: 'auto', singleQuote: true }],
+
+      // TypeScript specific rules
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+        },
+      ],
+
+      // Disable problematic rules
+      'require-jsdoc': 'off',
+      'new-cap': 'off',
+      camelcase: 'off',
+
+      // Google style guide rules (manual implementation of key rules)
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-unused-expressions': 'error',
+      'no-duplicate-imports': 'error',
+      'prefer-template': 'error',
+      'object-shorthand': 'error',
+      'prefer-arrow-callback': 'error',
+    },
+  },
+]

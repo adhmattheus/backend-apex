@@ -1,19 +1,12 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // 🔐 Validação global (DTOs)
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(new ZodValidationPipe());
 
   // 📚 Swagger (somente em dev)
   const config = new DocumentBuilder()
@@ -23,14 +16,14 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/apex/docs', app, document);
 
   const port = process.env.PORT ?? 3333;
 
   await app.listen(port);
 
   console.log(`🚀 Server running on http://localhost:${port}`);
-  console.log(`📚 Swagger available on http://localhost:${port}/api/docs`);
+  console.log(`📚 Swagger available on http://localhost:${port}/api/apex/docs`);
 }
 
 bootstrap();
